@@ -1,0 +1,125 @@
+1. Date and time overriding in file name
+2. Common function to parse data jom to readable text
+3. main-> class based
+
+
+
+    # Read the JSON file
+    with open("Groq/GroqOutput.json", "r", encoding="utf-8") as file:
+        data = json.load(file)
+
+    # Create the text file
+    with open("Groq/Notes.txt", "w", encoding="utf-8") as file:
+
+        # Title
+        file.write(data["title"].upper() + "\n")
+        file.write("=" * 60 + "\n\n")
+
+        # Summary
+        file.write("SUMMARY\n")
+        file.write("-" * 60 + "\n")
+        file.write(data["summary"] + "\n\n")
+
+        # Important Definitions
+        file.write("IMPORTANT DEFINITIONS\n")
+        file.write("-" * 60 + "\n")
+
+        for item in data["important_definitions"]:
+            file.write(item["term"] + ":\n")
+            file.write(item["definition"] + "\n\n")
+
+        # Topic-wise Explanations
+        file.write("TOPIC-WISE EXPLANATIONS\n")
+        file.write("-" * 60 + "\n")
+
+        for item in data["topic_wise_explanations"]:
+
+            file.write(item["topic"] + "\n")
+            file.write("Timestamp: " + item["timestamp"] + "\n\n")
+            file.write(item["explanation"] + "\n\n")
+
+            file.write("Key Points:\n")
+
+            for point in item["key_points"]:
+                file.write("- " + point + "\n")
+
+            file.write("\n")
+
+        # Examples
+        file.write("EXAMPLES\n")
+        file.write("-" * 60 + "\n")
+
+        for item in data["examples"]:
+            file.write(item["context"] + ":\n")
+            file.write(item["example"] + "\n\n")
+
+        # Key Takeaways
+        file.write("KEY TAKEAWAYS\n")
+        file.write("-" * 60 + "\n")
+
+        for point in data["key_takeaways"]:
+            file.write("- " + point + "\n")
+
+        # Relevant Timestamps
+        file.write("\nRELEVANT TIMESTAMPS\n")
+        file.write("-" * 60 + "\n")
+
+        for item in data["relevant_timestamps"]:
+            file.write(
+                item["timestamp"] + " - " +
+                item["topic_or_event"] + "\n"
+            )
+
+    print("Notes.txt created successfully!")
+
+
+
+
+
+    # Summary
+    text += "SUMMARY\n\n"
+    text += data["summary"] + "\n\n"
+
+    # Important definitions
+    text += "IMPORTANT DEFINITIONS\n\n"
+
+    for item in data["important_definitions"]:
+        text += item["term"] + ":\n"
+        text += item["definition"] + "\n\n"
+
+    # Topic-wise explanations
+    text += "TOPIC-WISE EXPLANATIONS\n\n"
+
+    for item in data["topic_wise_explanations"]:
+        text += item["topic"] + "\n"
+        text += item["timestamp"] + "\n"
+        text += item["explanation"] + "\n\n"
+
+        for point in item["key_points"]:
+            text += "- " + point + "\n"
+
+        text += "\n"
+
+    # Examples
+    text += "EXAMPLES\n\n"
+
+    for item in data["examples"]:
+        text += item["context"] + "\n"
+        text += item["example"] + "\n\n"
+
+    # Key takeaways
+    text += "KEY TAKEAWAYS\n\n"
+
+    for point in data["key_takeaways"]:
+        text += "- " + point + "\n"
+
+    # Relevant timestamps
+    text += "\nRELEVANT TIMESTAMPS\n\n"
+
+    for item in data["relevant_timestamps"]:
+        text += item["timestamp"] + " - "
+        text += item["topic_or_event"] + "\n"
+
+    with open("Gemini/GeminiOutput.txt", "w", encoding="utf-8") as file:
+        file.write(text)
+

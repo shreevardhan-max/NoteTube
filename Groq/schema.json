@@ -1,0 +1,83 @@
+{
+    "type": "object",
+    "properties": {
+        "title": {
+            "type": "string"
+        },
+        "summary": {
+            "type": "string"
+        },
+        "important_definitions": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "term": {"type": "string"},
+                    "definition": {"type": "string"}
+                },
+                "required": ["term", "definition"],
+                "additionalProperties": false
+            }
+        },
+        "topic_wise_explanations": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "topic": {"type": "string"},
+                    "timestamp": {"type": "string"},
+                    "explanation": {"type": "string"},
+                    "key_points": {
+                        "type": "array",
+                        "items": {"type": "string"}
+                    }
+                },
+                "required": [
+                    "topic",
+                    "timestamp",
+                    "explanation",
+                    "key_points"
+                ],
+                "additionalProperties": false
+            }
+        },
+        "examples": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "context": {"type": "string"},
+                    "example": {"type": "string"}
+                },
+                "required": ["context", "example"],
+                "additionalProperties": false
+            }
+        },
+        "key_takeaways": {
+            "type": "array",
+            "items": {"type": "string"}
+        },
+        "relevant_timestamps": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "topic_or_event": {"type": "string"},
+                    "timestamp": {"type": "string"}
+                },
+                "required": ["topic_or_event", "timestamp"],
+                "additionalProperties": false
+            }
+        }
+    },
+    "required": [
+        "title",
+        "summary",
+        "important_definitions",
+        "topic_wise_explanations",
+        "examples",
+        "key_takeaways",
+        "relevant_timestamps"
+    ],
+    "additionalProperties": false
+}

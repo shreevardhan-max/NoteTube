@@ -1,0 +1,103 @@
+{
+    "type": "object",
+    "properties": {
+        "title": {
+            "type": "string",
+            "description": "A descriptive title for the video notes."
+        },
+        "summary": {
+            "type": "string",
+            "description": "A comprehensive summary of the transcript."
+        },
+        "important_definitions": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "term": {
+                        "type": "string"
+                    },
+                    "definition": {
+                        "type": "string"
+                    }
+                },
+                "required": ["term", "definition"]
+            }
+        },
+        "topic_wise_explanations": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "topic": {
+                        "type": "string"
+                    },
+                    "timestamp": {
+                        "type": "string",
+                        "description": "Actual transcript timestamp, or N/A if unavailable."
+                    },
+                    "explanation": {
+                        "type": "string"
+                    },
+                    "key_points": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "required": [
+                    "topic",
+                    "timestamp",
+                    "explanation",
+                    "key_points"
+                ]
+            }
+        },
+        "examples": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "context": {
+                        "type": "string"
+                    },
+                    "example": {
+                        "type": "string"
+                    }
+                },
+                "required": ["context", "example"]
+            }
+        },
+        "key_takeaways": {
+            "type": "array",
+            "items": {
+                "type": "string"
+            }
+        },
+        "relevant_timestamps": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "topic_or_event": {
+                        "type": "string"
+                    },
+                    "timestamp": {
+                        "type": "string"
+                    }
+                },
+                "required": ["topic_or_event", "timestamp"]
+            }
+        }
+    },
+    "required": [
+        "title",
+        "summary",
+        "important_definitions",
+        "topic_wise_explanations",
+        "examples",
+        "key_takeaways",
+        "relevant_timestamps"
+    ]
+}

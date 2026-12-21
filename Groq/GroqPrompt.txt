@@ -1,0 +1,21 @@
+Convert the provided YouTube transcript into 
+well-structured educational notes.
+
+Requirements:
+- Include a suitable title.
+- Organize content into topics and subtopics.
+- Explain important concepts in detail.
+- Include relevant examples.
+- Remove unnecessary and repetitive information.
+- Provide a summary.
+- Return the output strictly in JSON format.
+
+Strictly follow the provided JSON schema.
+
+The "key_takeaways" field must be an array of
+plain strings, not an array of objects.
+
+Do not introduce additional fields or change
+the data types specified in the JSON schema.
+
+Return only the required JSON response.
