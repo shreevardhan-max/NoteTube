@@ -1,0 +1,8 @@
+# API keys
+.env
+
+# virtual environment
+.nenv/
+
+# Python cache files
+__pycache__/
