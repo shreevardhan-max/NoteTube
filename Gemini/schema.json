@@ -1,0 +1,33 @@
+
+{
+    "type": "object",
+    "properties": {
+        "segments": {
+            "type": "array",
+            "description": "Chronologically ordered transcript segments.",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "start_time": {
+                        "type": "string",
+                        "description": "Timestamp at which this spoken segment begins."
+                    },
+                    "end_time": {
+                        "type": "string",
+                        "description": "Timestamp at which this spoken segment ends."
+                    },
+                    "text": {
+                        "type": "string",
+                        "description": "Exact spoken words in this segment."
+                    }
+                },
+                "required": [
+                    "start_time",
+                    "end_time",
+                    "text"
+                ]
+            }
+        }
+    },
+    "required": ["segments"]
+}

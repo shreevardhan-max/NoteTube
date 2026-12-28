@@ -1,31 +1,35 @@
-from groq import Groq
-from dotenv import load_dotenv
-import json
-from datetime import datetime
 
 import os
-import time
+import json
+from pathlib import Path
 
-def groq_text(transcripts):
-    load_dotenv()
-    current_time = datetime.now()
-    formatted_time = current_time.strftime("%d-%m-%Y_%H-%M-%S")
-    client = Groq(api_key=os.getenv("GROQ_API_KEY"))
+from groq import Groq
+from dotenv import load_dotenv
 
-    start = time.perf_counter()
 
-    with open("Groq/GroqPrompt.txt", "r", encoding="utf-8") as file:
+BASE_DIR = Path(__file__).resolve().parent
+
+load_dotenv(BASE_DIR / ".env")
+
+API_KEY = os.getenv("GROQ_API_KEY")
+
+if not API_KEY:
+    raise ValueError("GROQ_API_KEY not found in .env file")
+
+client = Groq(api_key=API_KEY)
+
+
+def groq_text(data):
+
+    prompt_path = BASE_DIR / "prompt.txt"
+
+    with open(prompt_path, "r", encoding="utf-8") as file:
         prompt = file.read()
 
-    # with open("transcripts.txt", "r", encoding="utf-8") as file:
-    #     trans = file.read()
-
-    with open("Groq/schema.json", "r", encoding="utf-8") as file:
-        schema = json.load(file)
+    transcript_json = json.dumps(data, ensure_ascii=False)
 
     response = client.chat.completions.create(
         model="openai/gpt-oss-20b",
-
         messages=[
             {
                 "role": "system",
@@ -33,104 +37,144 @@ def groq_text(transcripts):
             },
             {
                 "role": "user",
-                "content": transcripts
+                "content": (
+                    "Generate detailed notes from this "
+                    "timestamped transcript:\n\n"
+                    + transcript_json
+                )
             }
         ],
+        temperature=0.3,
+        max_completion_tokens=4096
+    )
 
-        reasoning_effort="low",
+    notes = response.choices[0].message.content
 
+    if not notes:
+        raise RuntimeError("Groq returned an empty response")
+
+    output_path = BASE_DIR / "notes.txt"
+
+    with open(output_path, "w", encoding="utf-8") as file:
+        file.write(notes)
+
+    return notes
+
+
+def groq_mcq(data):
+
+    response = client.chat.completions.create(
+        model="openai/gpt-oss-20b",
+        messages=[
+            {
+                "role": "system",
+                "content": """
+                You are an expert quiz generator.
+
+                Generate exactly ONE multiple-choice question
+                based on the provided timestamped transcript.
+
+                Rules:
+                1. Generate one meaningful question.
+                2. Provide exactly four options: A, B, C and D.
+                3. Only one option must be correct.
+                4. Make incorrect options plausible.
+                5. Base the question entirely on the transcript.
+                6. Provide an explanation for the correct answer.
+                7. Identify the relevant transcript timestamp.
+                8. Use the exact start_time and end_time from
+                   the relevant transcript segment.
+                """
+            },
+            {
+                "role": "user",
+                "content": json.dumps(data, ensure_ascii=False)
+            }
+        ],
         response_format={
             "type": "json_schema",
             "json_schema": {
-                "name": "NoteTubeNotes",
+                "name": "mcq_question",
                 "strict": True,
-                "schema": schema
+                "schema": {
+                    "type": "object",
+                    "properties": {
+                        "question": {"type": "string"},
+                        "options": {
+                            "type": "object",
+                            "properties": {
+                                "A": {"type": "string"},
+                                "B": {"type": "string"},
+                                "C": {"type": "string"},
+                                "D": {"type": "string"}
+                            },
+                            "required": ["A", "B", "C", "D"],
+                            "additionalProperties": False
+                        },
+                        "answer": {
+                            "type": "string",
+                            "enum": ["A", "B", "C", "D"]
+                        },
+                        "explanation": {"type": "string"},
+                        "start_time": {"type": "string"},
+                        "end_time": {"type": "string"}
+                    },
+                    "required": [
+                        "question",
+                        "options",
+                        "answer",
+                        "explanation",
+                        "start_time",
+                        "end_time"
+                    ],
+                    "additionalProperties": False
+                }
             }
-        }
+        },
+        reasoning_effort="low",
+        reasoning_format="hidden"
     )
 
-    end = time.perf_counter()
+    mcq = json.loads(response.choices[0].message.content)
 
-    output = response.choices[0].message.content
+    print("\n" + "=" * 50)
+    print("                 MCQ QUESTION")
+    print("=" * 50)
 
-    data = json.loads(output)
+    print("\n" + mcq["question"] + "\n")
 
-    with open(f"Groq/GroqOutput{formatted_time}.json", "w", encoding="utf-8") as file:
-        json.dump(data, file, indent=4, ensure_ascii=False)
+    for option, text in mcq["options"].items():
+        print(f"{option}. {text}")
 
+    while True:
+        user_answer = input("\nEnter your answer (A/B/C/D): ").strip().upper()
 
+        if user_answer in ["A", "B", "C", "D"]:
+            break
 
-    # Read the JSON file
-    with open(f"Groq/GroqOutput{formatted_time}.json", "r", encoding="utf-8") as file:
-        data = json.load(file)
+        print("Please enter A, B, C or D.")
 
-    # Create the text file
-    with open(f"Groq/Notes{formatted_time}.txt", "w", encoding="utf-8") as file:
+    if user_answer == mcq["answer"]:
+        print("\nCorrect answer!")
+        score = 1
+    else:
+        print("\nIncorrect answer!")
+        score = 0
 
-        # Title
-        file.write(data["title"].upper() + "\n")
-        file.write("=" * 60 + "\n\n")
+    print(
+        f"\nCorrect option: {mcq['answer']}. "
+        f"{mcq['options'][mcq['answer']]}"
+    )
 
-        # Summary
-        file.write("SUMMARY\n")
-        file.write("-" * 60 + "\n")
-        file.write(data["summary"] + "\n\n")
+    print("\nExplanation:")
+    print(mcq["explanation"])
 
-        # Important Definitions
-        file.write("IMPORTANT DEFINITIONS\n")
-        file.write("-" * 60 + "\n")
+    print(
+        f"\nRelevant video timestamp: "
+        f"{mcq['start_time']} - {mcq['end_time']}"
+    )
 
-        for item in data["important_definitions"]:
-            file.write(item["term"] + ":\n")
-            file.write(item["definition"] + "\n\n")
+    print("\n" + "=" * 50)
 
-        # Topic-wise Explanations
-        file.write("TOPIC-WISE EXPLANATIONS\n")
-        file.write("-" * 60 + "\n")
-
-        for item in data["topic_wise_explanations"]:
-
-            file.write(item["topic"] + "\n")
-            file.write("Timestamp: " + item["timestamp"] + "\n\n")
-            file.write(item["explanation"] + "\n\n")
-
-            file.write("Key Points:\n")
-
-            for point in item["key_points"]:
-                file.write("- " + point + "\n")
-
-            file.write("\n")
-
-        # Examples
-        file.write("EXAMPLES\n")
-        file.write("-" * 60 + "\n")
-
-        for item in data["examples"]:
-            file.write(item["context"] + ":\n")
-            file.write(item["example"] + "\n\n")
-
-        # Key Takeaways
-        file.write("KEY TAKEAWAYS\n")
-        file.write("-" * 60 + "\n")
-
-        for point in data["key_takeaways"]:
-            file.write("- " + point + "\n")
-
-        # Relevant Timestamps
-        file.write("\nRELEVANT TIMESTAMPS\n")
-        file.write("-" * 60 + "\n")
-
-        for item in data["relevant_timestamps"]:
-            file.write(
-                item["timestamp"] + " - " +
-                item["topic_or_event"] + "\n"
-            )
-
-    print("Notes.txt created successfully!")
-
-
-
-
-# with open("transcripts.txt", "r", encoding="utf8") as file:
-#         trans = file.read()
-# groq_text(trans)
+    return score
+    

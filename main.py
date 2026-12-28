@@ -3,19 +3,17 @@ from urllib.parse import urlparse
 from pathlib import Path
 from urllib.parse import parse_qs
 from youtube_transcript_api import YouTubeTranscriptApi
-from Gemini.gemini_api import gemini_text
-from Groq.groq_api import groq_text
+from Gemini.gemini_api import gemini_transcript
+from Groq.groq_api import groq_text, groq_mcq
+# from Groq.groq_question import groq_ques, ask_question, timestamp
 
 class NoteTube:
     def __init__(self):
         self.theChoice = ""
         self.video_url = ""  #done
-        self.video_id = ""   #done
-        self.ai_provider = ""  #done
-        self.transcript = ""  #done
-        self.transcript_text = "" #done
-        self.ai_response = None
-        self.output_text = ""
+        self.transcripts = ""
+        self.notes = ""
+
 
     def intro(self):
         print("NoteTube\n")
@@ -28,46 +26,33 @@ class NoteTube:
     def getURL(self):
         self.video_url = input("Enter the URL: ")
 
-    def chooseAI(self):
-        self.ai_provider = input("1.Gemini\n2.Groq\nSelect the AI model you wanna use: ")
+    def getTrasncripts(self):
+        self.transcripts = gemini_transcript(self.video_url)
 
-    def getID(self):
-        parsed_url = urlparse(self.video_url)
-        if parsed_url.hostname in ["www.youtube.com", "youtube.com"]:
-            query = parse_qs(parsed_url.query)
-            self.video_id = query.get("v", [None])[0]
+    def getNotes(self):
+        self.notes = groq_text(self.transcripts)
 
-        print("working on extracting the video ID")
-
-    def extract_transcript(self):
-        # theID = extract_id(Turl)
-        dlink = YouTubeTranscriptApi()
-        fetched_T = dlink.fetch(self.video_id)
-        self.transcript = fetched_T
-
-        print("Extracting the transcript")
-
-    def process_trans(self):
-        text = " ".join(i.text for i in self.transcript )
-        self.transcript_text = text
-
-        print("Processing Transcript")
-
-    def toAI(self):
-        if self.ai_provider == "1":
-            gemini_text(self.transcript_text)
-        elif self.ai_provider == "2":
-            groq_text(self.transcript_text)
-        print("Generating notes")
+    def getQues(self):
+        score= 0
+        ques = 0
+        while True:
+            t = input("Do you want to answer a question(y/n): ").strip().lower()
+            if t == 'y':
+                ques = ques + 1
+                a = groq_mcq(self.transcripts)
+                if a == 1:
+                    score = score + 1
+            else:
+                print(f"{score}/{ques}")
+                break
 
     def run(self):
         self.intro()
         self.getURL()
-        self.chooseAI()
-        self.getID()
-        self.extract_transcript()
-        self.process_trans()
-        self.toAI()
+        self.getTrasncripts()
+        self.getNotes()
+        self.getQues()
+
 
 
 if __name__ == "__main__":
